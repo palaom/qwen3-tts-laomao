@@ -1,111 +1,111 @@
-# 老猫的TTS工具箱 · Qwen3-TTS 1.7B MLX 本地 WebUI
+# Laomao's TTS Toolbox · Qwen3-TTS 1.7B MLX Local WebUI
 
-[English](README.en.md) ｜ 简体中文
+English ｜ [简体中文](README.ch.md)
 
-在 Apple Silicon Mac 上本地运行 Qwen3-TTS 1.7B 的网页工具箱，基于 MLX 加速，**全程离线推理、数据不出本机**。提供文字转语音、参考音频语音克隆、音色设计与录音转写等功能，带图形化启动器，无需记忆命令行。
+A web toolbox that runs Qwen3-TTS 1.7B locally on Apple Silicon Macs, accelerated by MLX. **All inference is fully offline and data never leaves your machine.** It offers text-to-speech, reference-audio voice cloning, voice design, and recording transcription, with a graphical launcher so you never have to memorize command-line instructions.
 
-## 功能特性
+## Features
 
-- **三种合成模式**
-  - 基础 TTS：直接输入文字转语音
-  - 自定义语音（CustomVoice）：上传参考音频，克隆音色并合成
-  - 音色设计（VoiceDesign）：按描述生成目标音色
-- **参考音频自动转写**：上传后本地 Whisper 自动识别文字（语言默认自动检测）
-- **克隆音色管理**：保存的克隆语音可在自定义语音中直接复用、随时选择
-- **本地 WebUI**：浏览器访问，手机/平板可在同一局域网内使用
-- **一键启停**：图形化 `.app` 启动器；网页顶栏可一键检查模型更新、一键关停后端
-- **模型自动下载**：首次运行自动拉取权重，不随仓库分发
+- **Three synthesis modes**
+  - Base TTS: turn text directly into speech
+  - CustomVoice: upload a reference audio to clone its timbre and synthesize
+  - VoiceDesign: generate a target voice from a description
+- **Automatic reference-audio transcription**: a local Whisper model recognizes the text on upload (language defaults to auto-detect)
+- **Cloned-voice management**: saved cloned voices can be reused and selected directly in CustomVoice
+- **Local WebUI**: access from a browser; phones and tablets can use it over the same LAN
+- **One-click start/stop**: a graphical `.app` launcher; the top bar lets you check model updates and shut down the backend in one click
+- **Automatic model download**: weights are fetched on first run and are not distributed with the repository
 
-## 系统要求
+## Requirements
 
-- Mac with Apple Silicon（M 系列芯片，MLX 通过 Metal 加速）
-- 参考开发环境：M2 Max / 32 GB 统一内存 / macOS 14 及以上
-- 磁盘空间：模型权重约 6.5 GB（首次运行下载）
-- 日常合成无需联网；仅首次下载模型、检查更新时需要网络
+- Mac with Apple Silicon (M-series chips; MLX accelerates via Metal)
+- Reference development environment: M2 Max / 32 GB unified memory / macOS 14 or later
+- Disk space: about 6.5 GB for model weights (downloaded on first run)
+- No network is needed for daily synthesis; it is only required for the first download and update checks
 
-## 快速开始（首次部署）
+## Quick Start (First-Time Setup)
 
 ```bash
-# 1. 安装 uv（Python 环境管理器）
+# 1. Install uv (the Python environment manager)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 2. 进入应用目录，创建 Python 3.12 虚拟环境
+# 2. Enter the app directory and create a Python 3.12 virtual environment
 cd qwen3-mlx-webui/app
 uv venv --python 3.12
 
-# 3. 安装依赖
+# 3. Install dependencies
 uv pip install -r requirements.txt
 
-# 4. 双击项目根目录「老猫的TTS工具箱.app」，模型首次运行自动下载
+# 4. Double-click "Laomao's TTS Toolbox.app" in the project root; models download automatically on first run
 ```
 
-> 国内网络可设置 Hugging Face 镜像加速下载：`export HF_ENDPOINT="https://hf-mirror.com"`
+> On slow networks, set the Hugging Face mirror to speed up downloads: `export HF_ENDPOINT="https://hf-mirror.com"`
 >
-> 仓库**不含**模型权重与虚拟环境；`models/`、`voices/saved/`、`.venv/` 均为运行时本地生成，不随代码分发。
+> The repository does **not** include model weights or a virtual environment; `models/`, `voices/saved/`, and `.venv/` are generated locally at runtime and are not distributed with the code.
 
-## 启动 / 停止
+## Start / Stop
 
-- **启动**：双击项目根目录 `老猫的TTS工具箱.app`（已在运行则直接打开页面，不重复拉起），后端就绪后自动打开浏览器，不弹终端。
-- **停止**：网页顶栏右上角红色电源按钮（退出整个后端进程），或终端执行 `pkill -f "uvicorn server:app"`。
+- **Start**: double-click `老猫的TTS工具箱.app` (Laomao's TTS Toolbox.app) in the project root. If it is already running, the page simply opens without launching a duplicate. The browser opens automatically once the backend is ready, with no terminal window.
+- **Stop**: click the red power button at the top-right of the web page (this exits the entire backend process), or run `pkill -f "uvicorn server:app"` in a terminal.
 
-也可通过命令行手动启动：
+You can also start it manually from the command line:
 
 ```bash
-cd "<项目目录>/qwen3-mlx-webui/app"
+cd "<project-dir>/qwen3-mlx-webui/app"
 export HF_ENDPOINT="https://hf-mirror.com"
 .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 7860
 ```
 
-## 访问地址
+## Access URLs
 
-- 本机：`http://127.0.0.1:7860/`
-- 局域网设备（手机/平板）：`http://<Mac 局域网 IP>:7860/`，需与 Mac 连接同一 Wi-Fi，并在 macOS 防火墙放行 Python 入站连接。
+- Local: `http://127.0.0.1:7860/`
+- LAN devices (phones/tablets): `http://<Mac LAN IP>:7860/`. They must be on the same Wi-Fi as the Mac, and Python must be allowed for inbound connections in the macOS firewall.
 
-## 模型说明
+## Models
 
-模型权重保存在项目目录外的 `~/.cache/huggingface/hub/`，首次运行自动下载，使用的 MLX 量化版本包括：
+Model weights are stored outside the project directory at `~/.cache/huggingface/hub/` and downloaded automatically on first run. The MLX quantized versions used are:
 
 - `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit`
 - `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit`
 - `mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit`
-- `mlx-community/whisper-small-mlx-q4`（参考音频转写）
+- `mlx-community/whisper-small-mlx-q4` (reference-audio transcription)
 
-顶栏的「检查更新」按钮会联网检查并拉取最新模型到本地。**更新模型不会影响已保存的克隆语音**，它们独立存储在 `voices/saved/`。
+The "Check for Updates" button in the top bar checks online and pulls the latest models locally. **Updating models does not affect your saved cloned voices**; they are stored separately under `voices/saved/`.
 
-## 目录结构
+## Directory Structure
 
 ```
-老猫的TTS/
-├── 老猫的TTS工具箱.app        # 启动器（双击拉起后端并打开浏览器，路径自定位、可整体迁移）
-├── cleanup.sh                # 完整清除脚本
-├── README.md / README.en.md  # 中英文说明
-├── assets/                   # 应用图标等资源
+Laomao TTS/
+├── 老猫的TTS工具箱.app        # Launcher (starts the backend and opens the browser; self-locating and portable)
+├── cleanup.sh                # Full cleanup script
+├── README.md / README.ch.md  # English and Chinese docs
+├── assets/                   # App icons and other resources
 └── qwen3-mlx-webui/
     └── app/
-        ├── server.py         # FastAPI 后端（运行入口）
-        ├── requirements.txt  # 依赖清单
-        ├── static/           # 前端 HTML / JS / CSS
-        ├── models/           # 模型软链（运行时生成，指向 HF 缓存）
-        ├── voices/           # 克隆语音（运行时生成，不随仓库分发）
-        └── outputs/          # 合成音频输出（运行时生成）
+        ├── server.py         # FastAPI backend (entry point)
+        ├── requirements.txt  # Dependency list
+        ├── static/           # Frontend HTML / JS / CSS
+        ├── models/           # Model symlinks (runtime; point to the HF cache)
+        ├── voices/           # Cloned voices (runtime; not distributed)
+        └── outputs/          # Generated audio output (runtime)
 ```
 
-## 完整清除
+## Full Cleanup
 
-运行项目根目录 `cleanup.sh`（加 `--with-uv` 可连同 uv 工具链一起删除）。模型缓存位于 `~/.cache/huggingface/`，如需彻底清理请手动删除。
+Run `cleanup.sh` in the project root (add `--with-uv` to also remove the uv toolchain). The model cache lives at `~/.cache/huggingface/`; delete it manually for a complete cleanup.
 
-## 致谢与来源
+## Credits and Sources
 
-本项目基于 Blizaine 的开源 WebUI 二次开发（汉化、功能扩展、启动器封装）：
+This project is built on top of Blizaine's open-source WebUI (Chinese localization, feature extensions, and launcher packaging):
 
 - <https://github.com/Blizaine/Qwen3-TTS-MLX-WebUI-Enhanced>
 - <https://github.com/Blizaine/qwen3-tts-apple-silicon>
 
-推理框架：[mlx-audio](https://github.com/Blaizzy/mlx-audio)
+Inference framework: [mlx-audio](https://github.com/Blaizzy/mlx-audio)
 
-模型权重版权归 Alibaba Cloud / Qwen 团队所有，MLX 量化版来自 [mlx-community](https://huggingface.co/mlx-community)，权重不随本仓库分发，首次运行自动下载。
+The model weights are copyrighted by the Alibaba Cloud / Qwen team. The MLX quantized versions come from [mlx-community](https://huggingface.co/mlx-community). Weights are not distributed with this repository and download automatically on first run.
 
-## 许可证与免责
+## License and Disclaimer
 
-- 上游仓库未附带 LICENSE，本项目仅用于个人学习与技术研究；如认为内容侵权，请联系，将及时处理。
-- 模型权重遵循各自发布方的许可协议，商用请遵守 Qwen 及 mlx-community 的相关条款。
+- The upstream repositories ship without a LICENSE; this project is intended solely for personal learning and technical research. If you believe any content infringes your rights, please contact us and it will be handled promptly.
+- Model weights are governed by their respective publishers' licenses. For commercial use, comply with the relevant terms of Qwen and mlx-community.
