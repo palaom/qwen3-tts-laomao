@@ -1,0 +1,46 @@
+#!/bin/bash
+# 老猫的TTS工具箱 后台启动器（由 .app 调用，不弹终端窗口）
+# 拉起 127.0.0.1:7860 后端，就绪后自动打开浏览器；已在运行则直接打开页面。
+
+# 自定位：从本脚本位置（.app/Contents/MacOS）上溯三级得到项目根，换机器/换目录均可用
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+APP_DIR="${PROJECT_ROOT}/qwen3-mlx-webui/app"
+PORT=7860
+URL="http://127.0.0.1:${PORT}/"
+LOG_FILE="${APP_DIR}/server.log"
+PYTHON="${APP_DIR}/.venv/bin/python"
+
+export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+export TOKENIZERS_PARALLELISM=false
+
+# 后端已在运行 → 直接打开页面，退出启动器（不重复拉起）
+if lsof -nP -iTCP:${PORT} -sTCP:LISTEN >/dev/null 2>&1; then
+    open "${URL}"
+    exit 0
+fi
+
+[ -x "${PYTHON}" ] || exit 1
+[ -d "${APP_DIR}" ] || exit 1
+
+cd "${APP_DIR}" || exit 1
+
+# 后台拉起后端，日志落盘；监听 0.0.0.0 以允许局域网（手机）访问，启动器自身随即退出，不留终端
+nohup "${PYTHON}" -m uvicorn server:app --host 0.0.0.0 --port ${PORT} >> "${LOG_FILE}" 2>&1 &
+SERVER_PID=$!
+
+# 轮询等待就绪（最多约 30 秒）
+READY=0
+for _ in $(seq 1 30); do
+    if curl -s -o /dev/null "http://127.0.0.1:${PORT}/health" 2>/dev/null; then
+        READY=1
+        break
+    fi
+    if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+        exit 1
+    fi
+    sleep 1
+done
+
+[ "${READY}" -eq 1 ] && open "${URL}"
+exit 0
